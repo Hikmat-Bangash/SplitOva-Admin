@@ -15,7 +15,7 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
       <p className="mt-2 text-[13px] leading-relaxed text-mut">
         {missingFn ? (
           <>
-            The database doesn&apos;t have the admin functions yet. Run <b className="text-tx">hisaab/supabase/schema.sql</b> in the Supabase SQL
+            The database doesn&apos;t have the admin functions yet. Run <b className="text-tx">hisaab/supabase/admin-console-upgrade.sql</b> in the Supabase SQL
             Editor, then try again.
           </>
         ) : (

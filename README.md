@@ -12,10 +12,7 @@ Same look as the app: Chai & Teal (light) and Midnight Mint (dark), built for ph
 
 ## Setup (one time)
 
-1. **Database.** Open Supabase, go to **SQL Editor**, and run the whole of `../hisaab/supabase/schema.sql`. It is safe to run again. The new "Admin console" part adds:
-   - block and delete fields on profiles
-   - the admin, audit-log and daily-activity tables
-   - the `admin_*` functions, which only the service-role key can call
+1. **Database.** Your project already has real data, so run only **`../hisaab/supabase/admin-console-upgrade.sql`** in Supabase → **SQL Editor**. It only adds new columns, tables and functions; it never changes or deletes existing rows, runs as a single transaction, and is safe to run again. (`schema.sql` has the same changes for brand-new projects.)
 2. **Environment.** In this folder, fill in `.env.local` (see `.env.example`):
    - `SUPABASE_SERVICE_ROLE_KEY`: Supabase → Project Settings → API → `service_role` / secret key. **Server only, never commit it.**
    - `SUPER_ADMIN_EMAILS`: your Google email (comma-separated if there is more than one owner).
