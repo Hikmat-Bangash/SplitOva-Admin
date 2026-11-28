@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: "Sign in" };
 const ERRORS: Record<string, string> = {
   not_admin: "This Google account is not an admin. Sign in with the owner's account.",
   auth: "Sign-in didn't finish. Please try again.",
+  setup: "The console isn't set up yet. Add SUPABASE_SERVICE_ROLE_KEY to .env.local and restart the server.",
 };
 
 const POINTS = [

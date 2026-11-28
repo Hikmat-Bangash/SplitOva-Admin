@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { resolveRole } from "@/lib/auth/role";
 import { COOKIE_NAME, DEMO, supabaseKey, supabaseUrl } from "@/lib/env";
+import { missingServerEnv } from "@/lib/setup";
 
 const PUBLIC_PATHS = ["/login", "/auth"];
 
@@ -43,6 +44,11 @@ export async function proxy(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   if (!user) return isPublic ? response : redirectTo(request, response, "/login");
+
+  // Without the service key nobody can be checked: say so instead of "not an admin".
+  if (missingServerEnv(process.env).includes("SUPABASE_SERVICE_ROLE_KEY")) {
+    return isPublic ? response : redirectTo(request, response, "/login", { error: "setup" });
+  }
 
   const role = await resolveRole(user.id, user.email).catch(() => null);
   if (!role) {
