@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light — "Chai & Teal" (default) */
+:root {
+  --bg: #fbf7f0;
+  --card: #ffffff;
+  --soft: #fbf4e8;
+  --tx: #1c1917;
+  --mut: #78716c;
+  --acc: #0f766e;
+  --acc2: #f59e0b;
+  --pos: #0f766e;
+  --neg: #dc2626;
+  --line: #efe7da;
+  --chip: #f1eadd;
+  --sel: rgba(15, 118, 110, 0.1);
+  --btn: #0f766e;
+  --btntx: #ffffff;
+  --hd-from: #0f766e;
+  --hd-to: #134e4a;
+  --hdtx: #fdfbf7;
+  --logo: #fffaf0;
+  --logo2: #f3e3c3;
+  --logoink: #0f766e;
+  --logoink2: #e08a00;
+  --fab-from: #f59e0b;
+  --fab-to: #d97706;
+  --fabsh: rgba(245, 158, 11, 0.45);
+  --sh: 0 12px 30px rgba(19, 78, 74, 0.12);
+  --sh2: 0 1px 3px rgba(28, 25, 23, 0.07);
+  --desk: #efe6d6;
+  /* Admin: charts (validated for colour-blind separation) + status tints */
+  --c1: #0d9488;
+  --c2: #d97706;
+  --h1: #e7f3f1;
+  --h2: #b6dcd6;
+  --h3: #6fb8ad;
+  --h4: #2a8f82;
+  --h5: #0f5f57;
+  --warn: #b45309;
+  --warnbg: #fffbeb;
+  --negbg: #fef2f2;
+  --okbg: #ecfdf5;
+  --amber: #f59e0b;
+  color-scheme: light;
+}
+
+/* Dark — "Midnight Mint" */
+.dark {
+  --bg: #0b1220;
+  --card: #131d2f;
+  --soft: #18243a;
+  --tx: #e6edf7;
+  --mut: #7d8ba3;
+  --acc: #34d399;
+  --acc2: #34d399;
+  --pos: #34d399;
+  --neg: #fb7185;
+  --line: #1e2a40;
+  --chip: #1a2740;
+  --sel: rgba(52, 211, 153, 0.13);
+  --btn: #34d399;
+  --btntx: #062018;
+  --hd-from: #10203a;
+  --hd-to: #0b1220;
+  --hdtx: #e6edf7;
+  --logo: #6ee7b7;
+  --logo2: #10b981;
+  --logoink: #0b1220;
+  --logoink2: #065f46;
+  --fab-from: #34d399;
+  --fab-to: #059669;
+  --fabsh: rgba(16, 185, 129, 0.4);
+  --sh: 0 12px 30px rgba(0, 0, 0, 0.35);
+  --sh2: 0 0 0 1px rgba(255, 255, 255, 0.03);
+  --desk: #060a13;
+  --c1: #10b981;
+  --c2: #d97706;
+  --h1: #16263a;
+  --h2: #134a46;
+  --h3: #0f7a66;
+  --h4: #12a383;
+  --h5: #46d9a8;
+  --warn: #fbbf24;
+  --warnbg: rgba(217, 119, 6, 0.14);
+  --negbg: rgba(251, 113, 133, 0.12);
+  --okbg: rgba(52, 211, 153, 0.12);
+  --amber: #f59e0b;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-soft: var(--soft);
+  --color-tx: var(--tx);
+  --color-mut: var(--mut);
+  --color-acc: var(--acc);
+  --color-acc2: var(--acc2);
+  --color-pos: var(--pos);
+  --color-neg: var(--neg);
+  --color-line: var(--line);
+  --color-chip: var(--chip);
+  --color-sel: var(--sel);
+  --color-btn: var(--btn);
+  --color-btntx: var(--btntx);
+  --color-hdtx: var(--hdtx);
+  --shadow-card: var(--sh);
+  --shadow-soft: var(--sh2);
+  --color-c1: var(--c1);
+  --color-c2: var(--c2);
+  --color-warn: var(--warn);
+  --color-warnbg: var(--warnbg);
+  --color-negbg: var(--negbg);
+  --color-okbg: var(--okbg);
+  --color-amber: var(--amber);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Interactive affordances (Tailwind 4 no longer sets these) ---------- */
+@layer base {
+  button:not(:disabled),
+  [role="button"],
+  a[href],
+  summary,
+  select,
+  label:has(> input[type="file"]),
+  label:has(> input[type="datetime-local"]),
+  input[type="datetime-local"],
+  input[type="checkbox"],
+  input[type="radio"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  button,
+  a[href],
+  label:has(> input[type="file"]) {
+    transition-property: color, background-color, border-color, box-shadow, transform, filter, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+  }
+
+  /* Baseline hover for every clickable element (only on devices with a real mouse,
+     so phones never get "stuck" hover states). Zero specificity so any explicit
+     hover: utility on a component wins. */
+  @media (hover: hover) and (pointer: fine) {
+    :where(button:not(:disabled), a[href], label:has(> input[type="file"])):hover {
+      filter: brightness(0.96);
+    }
+    :where(.dark) :where(button:not(:disabled), a[href], label:has(> input[type="file"])):hover {
+      filter: brightness(1.15);
+    }
+  }
+
+  :where(button, a[href]):focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+}
+
+body {
+  background: var(--desk);
+  color: var(--tx);
+  transition: background-color 0.3s ease;
+}
+
+.bg-hero {
+  background: linear-gradient(150deg, var(--hd-from) 0%, var(--hd-to) 100%);
+  color: var(--hdtx);
+}
+.bg-fab {
+  background: linear-gradient(135deg, var(--fab-from), var(--fab-to));
+  box-shadow: 0 10px 22px var(--fabsh);
+}
+.dashed-flow {
+  background: repeating-linear-gradient(90deg, var(--acc) 0 6px, transparent 6px 10px);
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+}
+.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--chip);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+/* Nastaliq script for the Urdu wordmark */
+.font-urdu {
+  font-family: var(--font-nastaliq), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+  font-weight: 700;
+  font-feature-settings: normal;
+}
+
+/* ---------- Admin console ---------- */
+.bg-side {
+  background: linear-gradient(165deg, var(--hd-from), var(--hd-to));
+  color: var(--hdtx);
+}
+.glass {
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+@keyframes live-pulse {
+  50% { box-shadow: 0 0 0 7px transparent; }
+}
+.live-dot {
+  box-shadow: 0 0 0 4px var(--okbg);
+  animation: live-pulse 1.6s infinite;
+}
+.recharts-wrapper,
+.recharts-surface,
+.recharts-wrapper *:focus {
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
+
+body {
+  background: var(--bg);
+}
