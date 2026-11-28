@@ -49,7 +49,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
           ))}
         </div>
 
-        <div className="grid gap-3.5 xl:grid-cols-[1fr_1.3fr_1.1fr]">
+        <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-[1fr_1.3fr_1.1fr]">
           <Card>
             <CardHeader title="Members" sub={`${plural(g.members_active, "person", "people")} in the group${g.members_removed ? ` · ${g.members_removed} removed` : ""}`} />
             <ul className="divide-y divide-line">

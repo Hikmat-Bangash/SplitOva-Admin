@@ -43,7 +43,7 @@ export default async function GroupsPage() {
             <Empty icon={PiUsersFourFill} title="No groups yet" body="Groups show up here as soon as someone creates one." />
           </Card>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {groups.map((g) => (
               <li key={g.id}>
                 <Link

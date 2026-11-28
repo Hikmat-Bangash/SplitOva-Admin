@@ -8,9 +8,9 @@ export function Avatar({ user, size = 36, className }: { user: AvatarUser | unde
   const style = { width: size, height: size, fontSize: Math.max(9, Math.round(size * 0.34)) };
   if (!user || user.deleted) {
     return (
-      <div className={cn("grid shrink-0 place-items-center rounded-full bg-chip text-mut", className)} style={style}>
+      <span className={cn("inline-grid shrink-0 place-items-center rounded-full bg-chip align-middle text-mut", className)} style={style}>
         <PiUserBold size={Math.round(size * 0.45)} />
-      </div>
+      </span>
     );
   }
   if (user.avatar_url) {
@@ -20,17 +20,17 @@ export function Avatar({ user, size = 36, className }: { user: AvatarUser | unde
         src={user.avatar_url}
         alt=""
         referrerPolicy="no-referrer"
-        className={cn("shrink-0 rounded-full object-cover", className)}
+        className={cn("inline-block shrink-0 rounded-full object-cover align-middle", className)}
         style={style}
       />
     );
   }
   return (
-    <div
-      className={cn("grid shrink-0 place-items-center rounded-full font-bold text-white", className)}
+    <span
+      className={cn("inline-grid shrink-0 place-items-center rounded-full align-middle font-bold leading-none text-white", className)}
       style={{ ...style, background: avatarColor(user.id) }}
     >
       {initials(user.full_name)}
-    </div>
+    </span>
   );
 }

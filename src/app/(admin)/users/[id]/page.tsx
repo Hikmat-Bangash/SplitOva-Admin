@@ -57,7 +57,7 @@ export default async function UserPage({ params }: PageProps<"/users/[id]">) {
           <span className="text-[13px] font-semibold text-mut">Users</span>
         </div>
 
-        <div className="grid gap-3.5 lg:grid-cols-[340px_1fr] lg:items-start">
+        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[340px_1fr] lg:items-start">
           {/* Left column */}
           <div className="space-y-3.5 lg:sticky lg:top-20">
             <Card className="bg-side hidden border-0 text-center lg:block">
@@ -120,7 +120,7 @@ export default async function UserPage({ params }: PageProps<"/users/[id]">) {
               )}
             </Card>
 
-            <div className="grid gap-3.5 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
               <Card>
                 <CardHeader title="Recent expenses" sub="Paid, added or shared" />
                 {d.expenses.length ? (
@@ -147,7 +147,7 @@ export default async function UserPage({ params }: PageProps<"/users/[id]">) {
               </Card>
             </div>
 
-            <div className="grid gap-3.5 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
               <Card>
                 <CardHeader title="Ideas & feedback" sub="What they sent from Settings" />
                 {d.feedback.length ? (

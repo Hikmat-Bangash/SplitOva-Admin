@@ -163,7 +163,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/">) {
           ))}
         </div>
 
-        <div className="mt-3 grid gap-3.5 lg:mt-0 xl:grid-cols-[1.75fr_1fr]">
+        <div className="mt-3 grid grid-cols-1 gap-3.5 lg:mt-0 xl:grid-cols-[1.75fr_1fr]">
           <Card>
             <GrowthChart daily={data.daily} />
           </Card>
@@ -177,7 +177,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/">) {
           </Card>
         </div>
 
-        <div className="mt-3.5 grid gap-3.5 lg:grid-cols-2 xl:grid-cols-[1.3fr_1fr_1fr]">
+        <div className="mt-3.5 grid grid-cols-1 gap-3.5 lg:grid-cols-2 xl:grid-cols-[1.3fr_1fr_1fr]">
           <Card>
             <CardHeader title="Money per week" sub="Spent vs paid back between friends · last 12 weeks" right={<WeeklyLegend />} />
             <WeeklyChart weekly={data.weekly} />
@@ -192,7 +192,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/">) {
           </Card>
         </div>
 
-        <div className="mt-3.5 grid gap-3.5 lg:grid-cols-2 xl:grid-cols-[1fr_1fr_1.1fr]">
+        <div className="mt-3.5 grid grid-cols-1 gap-3.5 lg:grid-cols-2 xl:grid-cols-[1fr_1fr_1.1fr]">
           <Card>
             <CardHeader title="Newest people" sub="Latest sign-ups" right={<MoreLink href="/users?sort=joined">All users</MoreLink>} />
             <Newest rows={data.newest} />

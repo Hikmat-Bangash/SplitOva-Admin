@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { PiCheckCircleFill, PiInfoFill, PiShieldCheck, PiWarningFill, PiWarningOctagonFill } from "react-icons/pi";
-import { useUi, type ConfirmTone } from "@/store/ui";
+import { useUi, type ConfirmRequest, type ConfirmTone } from "@/store/ui";
 import { Button, type ButtonVariant } from "./button";
 import { cn } from "./cn";
 import { Modal } from "./modal";
@@ -18,16 +18,18 @@ const TONE: Record<ConfirmTone, { tile: string; button: ButtonVariant; Icon: typ
 export function ConfirmDialog() {
   const req = useUi((s) => s.confirm);
   const resolve = useUi((s) => s.resolveConfirm);
+  // Keep showing the last question while the box animates closed (the store is already cleared by then).
+  const [shown, setShown] = useState<ConfirmRequest | null>(req);
+  if (req && req !== shown) setShown(req);
   return (
-    <Modal open={!!req} onClose={() => resolve(false)} label={req?.title ?? "Confirm"}>
+    <Modal open={!!req} onClose={() => resolve(false)} label={shown?.title ?? "Confirm"}>
       {/* Keyed so the typed text resets for every new question */}
-      {req && <ConfirmBody key={req.title + req.confirmLabel} />}
+      {shown && <ConfirmBody key={shown.title + shown.confirmLabel} req={shown} />}
     </Modal>
   );
 }
 
-function ConfirmBody() {
-  const req = useUi((s) => s.confirm)!;
+function ConfirmBody({ req }: { req: ConfirmRequest }) {
   const resolve = useUi((s) => s.resolveConfirm);
   const [typed, setTyped] = useState("");
   const t = TONE[req.tone];
