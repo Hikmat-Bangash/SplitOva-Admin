@@ -29,7 +29,10 @@ function useParamSetter() {
   const [pending, start] = useTransition();
   const set = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(patch)) v ? next.set(k, v) : next.delete(k);
+    for (const [k, v] of Object.entries(patch)) {
+      if (v) next.set(k, v);
+      else next.delete(k);
+    }
     next.delete("page");
     start(() => router.replace(`${pathname}?${next}`, { scroll: false }));
   };
