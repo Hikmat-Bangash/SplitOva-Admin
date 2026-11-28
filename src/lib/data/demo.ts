@@ -289,7 +289,7 @@ const audit: A[] = [];
 const activityDays = new Set<string>();
 const dayKey = (iso: string) => new Date(new Date(iso).getTime() + 5 * 3600_000).toISOString().slice(0, 10);
 for (const e of expenses) activityDays.add(`${e.created_by}|${dayKey(e.created_at)}`);
-for (const p of profiles) for (let d = 0; d < 30; d++) if (rand() < 0.28) activityDays.add(`${p.id}|${dayKey(ago(d))}`);
+for (const p of profiles) for (let d = 0; d < 30; d++) if (rand() < (p.id.endsWith("1") ? 0.6 : 0.08)) activityDays.add(`${p.id}|${dayKey(ago(d))}`);
 
 let nextId = 90_000;
 function log(action: AuditAction, target: string | null, reason: string | null, details: Record<string, unknown> = {}, at?: string) {

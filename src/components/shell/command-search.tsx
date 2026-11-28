@@ -62,8 +62,14 @@ function SearchBody({ onDone }: { onDone: () => void }) {
   return (
     <div
       onKeyDown={(e) => {
-        if (e.key === "ArrowDown") (e.preventDefault(), setCursor((c) => Math.min(c + 1, items.length - 1)));
-        if (e.key === "ArrowUp") (e.preventDefault(), setCursor((c) => Math.max(c - 1, 0)));
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          setCursor((c) => Math.min(c + 1, items.length - 1));
+        }
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          setCursor((c) => Math.max(c - 1, 0));
+        }
         if (e.key === "Enter" && items[cursor]) go(items[cursor].href);
       }}
     >
