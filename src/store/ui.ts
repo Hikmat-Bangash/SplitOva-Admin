@@ -14,6 +14,11 @@ export type ConfirmRequest = {
   /** The admin must type this exact text before the button turns on (e.g. "DELETE"). */
   typeToConfirm?: string;
   icon?: IconType;
+  /**
+   * Runs when the admin confirms. The box stays open with a spinner until it finishes;
+   * return false to keep the box open (e.g. the action failed and a toast explained why).
+   */
+  action?: () => Promise<boolean>;
 };
 
 type UiState = {
@@ -26,6 +31,9 @@ type UiState = {
   setSearchOpen: (open: boolean) => void;
   /** The confirm box currently on screen. */
   confirm: ConfirmRequest | null;
+  /** True while the confirmed action is running. */
+  confirmBusy: boolean;
+  setConfirmBusy: (busy: boolean) => void;
   /** Ask a yes/no question in the confirm box. Resolves true only if the admin confirms. */
   ask: (req: ConfirmRequest) => Promise<boolean>;
   resolveConfirm: (ok: boolean) => void;
@@ -43,6 +51,8 @@ export const useUi = create<UiState>()(
       searchOpen: false,
       setSearchOpen: (searchOpen) => set({ searchOpen }),
       confirm: null,
+      confirmBusy: false,
+      setConfirmBusy: (confirmBusy) => set({ confirmBusy }),
       ask: (req) =>
         new Promise<boolean>((resolve) => {
           pending?.(false);
@@ -52,7 +62,7 @@ export const useUi = create<UiState>()(
       resolveConfirm: (ok) => {
         const done = pending;
         pending = null;
-        set({ confirm: null });
+        set({ confirm: null, confirmBusy: false });
         done?.(ok);
       },
     }),

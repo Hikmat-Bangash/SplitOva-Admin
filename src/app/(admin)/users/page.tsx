@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PiClockBold, PiDownloadSimpleBold, PiUsersFourBold, PiUsersThreeFill } from "react-icons/pi";
+import { PiClockBold, PiUsersFourBold, PiUsersThreeFill } from "react-icons/pi";
 import { Balance } from "@/components/money/rows";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { RowMenu } from "@/components/users/user-actions";
 import { SortSelect, StatusChips, UserSearch } from "@/components/users/user-filters";
 import { Avatar } from "@/components/ui/avatar";
-import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/components/ui/cn";
 import { Empty } from "@/components/ui/empty";
@@ -16,6 +15,7 @@ import { requireAdmin } from "@/lib/auth/require-admin";
 import { getUsers, PAGE_SIZE } from "@/lib/data/queries";
 import { plural, rs, shortDate, timeAgo } from "@/lib/format";
 import type { UserFilter, UserRow, UserSort } from "@/lib/types";
+import { ExportButton } from "@/components/users/export-button";
 
 export const metadata: Metadata = { title: "Users" };
 
@@ -52,10 +52,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/users">) {
             <div className="hidden lg:block">
               <UserSearch initial={q} />
             </div>
-            <a href={exportHref} className={buttonClass({ variant: "outline", size: "md", className: "max-lg:h-10 max-lg:w-10 max-lg:bg-white/15 max-lg:px-0 max-lg:text-hdtx max-lg:ring-0" })}>
-              <PiDownloadSimpleBold size={16} />
-              <span className="hidden lg:inline">Export CSV</span>
-            </a>
+            <ExportButton href={exportHref} className="max-lg:h-10 max-lg:w-10 max-lg:bg-white/15 max-lg:px-0 max-lg:text-hdtx max-lg:ring-0" />
           </>
         }
         hero={<UserSearch initial={q} tone="hero" />}

@@ -51,15 +51,17 @@ function useUserActions(user: ActionUser, meId: string) {
   const [messageOpen, setMessageOpen] = useState(false);
   const locked = lockReason(user, meId);
 
+  /** Toast the result, refresh the data, and tell the caller whether it worked. */
   const done = (r: ActionResult, ok: string) => {
     if (r.ok) {
       toast.success(ok);
       start(() => router.refresh());
     } else toast.error("That didn't work", { description: r.error });
+    return r.ok;
   };
 
   const unblock = async () => {
-    const yes = await ask({
+    await ask({
       tone: "ok",
       icon: PiLockKeyOpenFill,
       title: `Unblock ${user.full_name}?`,
@@ -70,12 +72,12 @@ function useUserActions(user: ActionUser, meId: string) {
         </>
       ),
       confirmLabel: "Unblock",
+      action: async () => done(await unblockUser({ userId: user.id }), `${firstName(user)} is unblocked`),
     });
-    if (yes) done(await unblockUser({ userId: user.id }), `${firstName(user)} is unblocked`);
   };
 
   const remove = async () => {
-    const yes = await ask({
+    await ask({
       tone: "danger",
       icon: PiUserMinusFill,
       title: `Delete ${user.full_name}'s account?`,
@@ -92,13 +94,13 @@ function useUserActions(user: ActionUser, meId: string) {
       ),
       confirmLabel: "Delete account",
       typeToConfirm: "DELETE",
+      action: async () => done(await deleteUser({ userId: user.id, confirm: "DELETE" }), "Account deleted"),
     });
-    if (yes) done(await deleteUser({ userId: user.id, confirm: "DELETE" }), "Account deleted");
   };
 
   const dialogs = (
     <>
-      <BlockDialog user={user} open={blockOpen} onClose={() => setBlockOpen(false)} onDone={(r) => done(r, `${firstName(user)} is blocked`)} />
+      <BlockDialog user={user} open={blockOpen} onClose={() => setBlockOpen(false)} onDone={(r) => void done(r, `${firstName(user)} is blocked`)} />
       <MessageDialog user={user} open={messageOpen} onClose={() => setMessageOpen(false)} />
     </>
   );
@@ -145,7 +147,7 @@ function BlockDialog({
   }
 
   return (
-    <Modal open={open} onClose={onClose} label={`Block ${user.full_name}`}>
+    <Modal open={open} onClose={() => !busy && onClose()} label={`Block ${user.full_name}`}>
       <span className="grid h-12 w-12 place-items-center rounded-2xl bg-warnbg text-warn">
         <PiProhibitFill size={24} />
       </span>
@@ -174,6 +176,7 @@ function BlockDialog({
           <button
             key={d.value}
             onClick={() => setDuration(d.value)}
+            disabled={busy}
             className={cn(
               "rounded-xl px-1 py-2 text-[11.5px] font-bold leading-tight",
               duration === d.value ? "bg-sel text-acc ring-[1.5px] ring-inset ring-acc" : "bg-chip text-mut",
@@ -192,17 +195,18 @@ function BlockDialog({
           onChange={(e) => setReason(e.target.value)}
           maxLength={500}
           rows={2}
+          disabled={busy}
           placeholder="e.g. Adding fake expenses to the Hostel group"
           className="mt-2 w-full resize-none rounded-xl border border-line bg-soft p-3 text-[13px] outline-none focus:border-acc"
         />
       </label>
       <div className="mt-5 flex gap-2">
-        <Button variant="ghost" className="w-[96px] shrink-0" onClick={onClose}>
+        <Button variant="ghost" className="w-[96px] shrink-0" onClick={onClose} disabled={busy}>
           Cancel
         </Button>
-        <Button variant="amber" className="flex-1" onClick={submit} disabled={busy}>
+        <Button variant="amber" className="flex-1" onClick={submit} loading={busy}>
           <PiProhibitBold size={15} />
-          {busy ? "Blocking…" : duration === "forever" ? "Block" : `Block for ${label}`}
+          {duration === "forever" ? "Block" : `Block for ${label}`}
         </Button>
       </div>
       <p className="mt-3 flex items-center gap-1.5 text-[11px] text-mut">
@@ -233,7 +237,7 @@ function MessageDialog({ user, open, onClose }: { user: ActionUser; open: boolea
   }
 
   return (
-    <Modal open={open} onClose={onClose} label={`Message ${user.full_name}`}>
+    <Modal open={open} onClose={() => !busy && onClose()} label={`Message ${user.full_name}`}>
       <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sel text-acc">
         <PiPaperPlaneTiltBold size={22} />
       </span>
@@ -255,12 +259,12 @@ function MessageDialog({ user, open, onClose }: { user: ActionUser; open: boolea
         className="mt-2 w-full resize-none rounded-xl border border-line bg-soft p-3 text-[13px] outline-none focus:border-acc"
       />
       <div className="mt-4 flex gap-2">
-        <Button variant="ghost" className="w-[96px] shrink-0" onClick={onClose}>
+        <Button variant="ghost" className="w-[96px] shrink-0" onClick={onClose} disabled={busy}>
           Cancel
         </Button>
-        <Button className="flex-1" onClick={send} disabled={!ok || busy}>
+        <Button className="flex-1" onClick={send} disabled={!ok} loading={busy}>
           <PiPaperPlaneTiltBold size={15} />
-          {busy ? "Sending…" : "Send"}
+          Send
         </Button>
       </div>
     </Modal>

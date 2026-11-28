@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { PiMagnifyingGlassBold, PiSortDescendingBold, PiXBold } from "react-icons/pi";
 import { cn } from "@/components/ui/cn";
 import type { UserCounts, UserFilter, UserSort } from "@/lib/types";
+import { Spinner } from "@/components/ui/spinner";
 
 const STATUSES: { value: UserFilter; label: string }[] = [
   { value: "all", label: "All" },
@@ -63,7 +64,7 @@ export function UserSearch({ initial, tone = "plain" }: { initial: string; tone?
         placeholder="Search name or email"
         className={cn("h-full flex-1 bg-transparent outline-none", tone === "hero" ? "placeholder:text-hdtx/70" : "placeholder:text-mut")}
       />
-      {pending && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent opacity-60" />}
+      {pending && <Spinner size={15} className="opacity-80" />}
       {q && (
         <button aria-label="Clear search" onClick={() => change("")}>
           <PiXBold size={13} />
@@ -74,7 +75,8 @@ export function UserSearch({ initial, tone = "plain" }: { initial: string; tone?
 }
 
 export function StatusChips({ value, counts }: { value: UserFilter; counts: UserCounts }) {
-  const { set } = useParamSetter();
+  const { set, pending } = useParamSetter();
+  const [target, setTarget] = useState<UserFilter | null>(null);
   return (
     <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 no-scrollbar lg:mx-0 lg:px-0">
       {STATUSES.map((s) => {
@@ -82,14 +84,21 @@ export function StatusChips({ value, counts }: { value: UserFilter; counts: User
         return (
           <button
             key={s.value}
-            onClick={() => set({ status: s.value === "all" ? null : s.value })}
+            onClick={() => {
+              setTarget(s.value);
+              set({ status: s.value === "all" ? null : s.value });
+            }}
             className={cn(
               "flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[12px] font-bold transition",
               on ? "border-acc bg-acc text-btntx" : "border-line bg-card text-mut hover:text-tx",
             )}
           >
             {s.label}
-            <span className={cn("rounded-full px-1.5 text-[10.5px]", on ? "bg-white/20" : "bg-chip")}>{counts[s.value]}</span>
+            {pending && target === s.value ? (
+              <Spinner size={13} />
+            ) : (
+              <span className={cn("rounded-full px-1.5 text-[10.5px]", on ? "bg-white/20" : "bg-chip")}>{counts[s.value]}</span>
+            )}
           </button>
         );
       })}
@@ -98,13 +107,13 @@ export function StatusChips({ value, counts }: { value: UserFilter; counts: User
 }
 
 export function SortSelect({ value }: { value: UserSort }) {
-  const { set } = useParamSetter();
+  const { set, pending } = useParamSetter();
   return (
     <label
       title="Sort"
       className="relative flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-card px-2.5 text-[12px] font-bold text-mut max-sm:w-9 max-sm:justify-center max-sm:px-0"
     >
-      <PiSortDescendingBold size={14} />
+      {pending ? <Spinner size={14} className="text-acc" /> : <PiSortDescendingBold size={14} />}
       <span className="sr-only">Sort by</span>
       <select
         value={value}

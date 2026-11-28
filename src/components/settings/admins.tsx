@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { PiCrownFill, PiTrashBold, PiUserGearFill, PiUserPlusBold } from "react-icons/pi";
 import { toast } from "sonner";
 import { addAdmin, removeAdmin } from "@/app/actions/admins";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
+import { Spinner } from "@/components/ui/spinner";
 import { shortDate } from "@/lib/format";
 import type { AdminRow } from "@/lib/types";
 import { useUi } from "@/store/ui";
@@ -16,41 +17,52 @@ export function Admins({ rows, meId, isOwner }: { rows: AdminRow[]; meId: string
   const router = useRouter();
   const ask = useUi((s) => s.ask);
   const [email, setEmail] = useState("");
-  const [busy, start] = useTransition();
+  const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
 
   async function add() {
     const e = email.trim();
-    const yes = await ask({
+    setAdding(true);
+    await ask({
       tone: "warn",
       icon: PiUserGearFill,
       title: `Make ${e} an admin?`,
       body: "They will see every person, group and payment, and can block or delete accounts. Only add people you trust.",
       confirmLabel: "Make admin",
+      action: async () => {
+        const r = await addAdmin({ email: e });
+        if (!r.ok) {
+          toast.error("Couldn't add", { description: r.error });
+          return false;
+        }
+        toast.success("Admin added");
+        setEmail("");
+        router.refresh();
+        return true;
+      },
     });
-    if (!yes) return;
-    start(async () => {
-      const r = await addAdmin({ email: e });
-      if (!r.ok) return void toast.error("Couldn't add", { description: r.error });
-      toast.success("Admin added");
-      setEmail("");
-      router.refresh();
-    });
+    setAdding(false);
   }
 
   async function remove(a: AdminRow) {
-    const yes = await ask({
+    setRemoving(a.user.id);
+    await ask({
       tone: "danger",
       title: `Remove ${a.user.full_name} as admin?`,
       body: "They lose access to this console straight away. Their Hisaab Barabar account is not touched.",
       confirmLabel: "Remove admin",
+      action: async () => {
+        const r = await removeAdmin({ userId: a.user.id });
+        if (!r.ok) {
+          toast.error("Couldn't remove", { description: r.error });
+          return false;
+        }
+        toast.success("Admin removed");
+        router.refresh();
+        return true;
+      },
     });
-    if (!yes) return;
-    start(async () => {
-      const r = await removeAdmin({ userId: a.user.id });
-      if (!r.ok) return void toast.error("Couldn't remove", { description: r.error });
-      toast.success("Admin removed");
-      router.refresh();
-    });
+    setRemoving(null);
   }
 
   return (
@@ -76,8 +88,14 @@ export function Admins({ rows, meId, isOwner }: { rows: AdminRow[]; meId: string
               <Pill tone="info">Admin</Pill>
             )}
             {isOwner && a.role === "admin" && a.user.id !== meId && (
-              <button aria-label={`Remove ${a.user.full_name}`} disabled={busy} onClick={() => remove(a)} className="grid h-8 w-8 place-items-center rounded-lg text-neg hover:bg-negbg">
-                <PiTrashBold size={15} />
+              <button
+                aria-label={`Remove ${a.user.full_name}`}
+                disabled={removing !== null}
+                aria-busy={removing === a.user.id || undefined}
+                onClick={() => remove(a)}
+                className="grid h-8 w-8 place-items-center rounded-lg text-neg hover:bg-negbg disabled:opacity-60"
+              >
+                {removing === a.user.id ? <Spinner size={15} /> : <PiTrashBold size={15} />}
               </button>
             )}
           </li>
@@ -98,7 +116,7 @@ export function Admins({ rows, meId, isOwner }: { rows: AdminRow[]; meId: string
             placeholder="Their Google email"
             className="h-11 w-full min-w-0 rounded-xl border border-line bg-soft px-3 text-[13px] outline-none focus:border-acc sm:flex-1"
           />
-          <Button type="submit" disabled={!email.includes("@") || busy}>
+          <Button type="submit" disabled={!email.includes("@")} loading={adding}>
             <PiUserPlusBold size={15} /> Add admin
           </Button>
         </form>

@@ -13,6 +13,7 @@ import { LogoMark } from "@/components/ui/logo";
 import { Segmented } from "@/components/ui/segmented";
 import type { SearchResult } from "@/lib/data/queries";
 import { useUi } from "@/store/ui";
+import { Spinner } from "@/components/ui/spinner";
 
 type Person = SearchResult["users"][number];
 
@@ -26,24 +27,31 @@ export function Composer({ reach }: { reach: number }) {
   const [busy, setBusy] = useState(false);
   const ready = title.trim().length >= 2 && (audience === "all" || !!person);
 
+  async function deliver(): Promise<boolean> {
+    const r = await sendAnnouncement({ title, body: body || undefined, userId: audience === "one" ? person!.id : null });
+    if (!r.ok) {
+      toast.error("Couldn't send", { description: r.error });
+      return false;
+    }
+    toast.success(`Sent to ${r.data?.sent ?? 0} ${r.data?.sent === 1 ? "person" : "people"}`);
+    setTitle("");
+    setBody("");
+    router.refresh();
+    return true;
+  }
+
   async function send() {
     const who = audience === "all" ? `${reach.toLocaleString("en-IN")} people` : person!.full_name;
-    const yes = await ask({
+    setBusy(true);
+    await ask({
       tone: "info",
       icon: PiMegaphoneFill,
       title: `Send to ${who}?`,
       body: "It shows in their notifications inside Hisaab Barabar straight away. You can't unsend it.",
       confirmLabel: "Send now",
+      action: deliver,
     });
-    if (!yes) return;
-    setBusy(true);
-    const r = await sendAnnouncement({ title, body: body || undefined, userId: audience === "one" ? person!.id : null });
     setBusy(false);
-    if (!r.ok) return void toast.error("Couldn't send", { description: r.error });
-    toast.success(`Sent to ${r.data?.sent ?? 0} ${r.data?.sent === 1 ? "person" : "people"}`);
-    setTitle("");
-    setBody("");
-    router.refresh();
   }
 
   return (
@@ -85,9 +93,9 @@ export function Composer({ reach }: { reach: number }) {
             className="mt-2 w-full resize-none rounded-xl border border-line bg-soft p-3 text-[13px] outline-none focus:border-acc"
           />
         </label>
-        <Button className="mt-4 w-full sm:w-auto" disabled={!ready || busy} onClick={send}>
+        <Button className="mt-4 w-full sm:w-auto" disabled={!ready} loading={busy} onClick={send}>
           <PiPaperPlaneTiltBold size={15} />
-          {busy ? "Sending…" : "Send announcement"}
+          Send announcement
         </Button>
       </Card>
 
@@ -151,7 +159,7 @@ function PersonPicker({ value, onChange }: { value: Person | null; onChange: (p:
           placeholder="Search name or email"
           className="h-full flex-1 bg-transparent text-[13px] outline-none"
         />
-        {pending && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-acc border-t-transparent" />}
+        {pending && <Spinner size={15} className="text-acc" />}
       </label>
       {res.length > 0 && (
         <ul className="mt-1.5 max-h-56 overflow-y-auto rounded-xl border border-line bg-card p-1">

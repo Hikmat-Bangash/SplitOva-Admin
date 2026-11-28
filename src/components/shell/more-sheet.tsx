@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PiArrowSquareOutBold, PiSignOutBold } from "react-icons/pi";
+import { PiArrowSquareOutBold } from "react-icons/pi";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/components/ui/cn";
 import { Modal } from "@/components/ui/modal";
@@ -11,6 +11,8 @@ import { MAIN_APP_URL } from "@/lib/env";
 import { useUi } from "@/store/ui";
 import { DOCK, isActive, NAV } from "./nav-items";
 import { ThemeToggle } from "./theme-toggle";
+import { SignOutButton } from "@/components/ui/sign-out-button";
+import { PendingIcon } from "./link-pending";
 
 export function MoreSheet({ admin }: { admin: AdminUser }) {
   const open = useUi((s) => s.moreOpen);
@@ -41,7 +43,7 @@ export function MoreSheet({ admin }: { admin: AdminUser }) {
                 on ? "bg-sel text-acc ring-1 ring-acc/30" : "bg-soft text-tx",
               )}
             >
-              <Icon size={24} />
+              <PendingIcon Icon={Icon} size={24} />
               {n.label}
             </Link>
           );
@@ -56,11 +58,9 @@ export function MoreSheet({ admin }: { admin: AdminUser }) {
         >
           <PiArrowSquareOutBold size={15} /> Open app
         </a>
-        <form action="/auth/signout" method="post">
-          <button className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-negbg text-[12.5px] font-bold text-neg">
-            <PiSignOutBold size={15} /> Sign out
-          </button>
-        </form>
+        <SignOutButton className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-negbg text-[12.5px] font-bold text-neg">
+          Sign out
+        </SignOutButton>
       </div>
     </Modal>
   );

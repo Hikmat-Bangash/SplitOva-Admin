@@ -2,10 +2,10 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
-import { cn } from "@/components/ui/cn";
 import { Segmented } from "@/components/ui/segmented";
 import { CATEGORIES } from "@/lib/categories";
 import { RANGES } from "@/lib/range";
+import { Spinner } from "@/components/ui/spinner";
 
 export function MoneyFilters({ groups }: { groups: { id: string; name: string }[] }) {
   const router = useRouter();
@@ -26,7 +26,7 @@ export function MoneyFilters({ groups }: { groups: { id: string; name: string }[
   const select = "h-9 rounded-xl border border-line bg-card px-2.5 text-[12px] font-bold text-tx outline-none";
 
   return (
-    <div className={cn("space-y-2.5", pending && "opacity-70")}>
+    <div className="space-y-2.5">
       <div className="flex flex-wrap items-center gap-2">
         <Segmented
           value={tab}
@@ -37,6 +37,11 @@ export function MoneyFilters({ groups }: { groups: { id: string; name: string }[
           ]}
         />
         <div className="flex flex-1 flex-wrap items-center gap-2 lg:justify-end">
+          {pending && (
+            <span className="flex items-center gap-1.5 text-[12px] font-bold text-acc">
+              <Spinner size={15} /> Loading…
+            </span>
+          )}
           <select aria-label="Group" className={select} value={params.get("group") ?? ""} onChange={(e) => set({ group: e.target.value || null })}>
             <option value="">All groups</option>
             {groups.map((g) => (

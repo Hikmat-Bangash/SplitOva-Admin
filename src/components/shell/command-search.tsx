@@ -10,6 +10,7 @@ import { Modal } from "@/components/ui/modal";
 import { StatusPill } from "@/components/ui/pill";
 import type { SearchResult } from "@/lib/data/queries";
 import { useUi } from "@/store/ui";
+import { Spinner } from "@/components/ui/spinner";
 
 export function CommandSearch() {
   const open = useUi((s) => s.searchOpen);
@@ -82,7 +83,7 @@ function SearchBody({ onDone }: { onDone: () => void }) {
           placeholder="Search people, emails, groups…"
           className="h-12 flex-1 bg-transparent text-[14px] font-semibold outline-none placeholder:font-medium placeholder:text-mut"
         />
-        {pending && <span className="h-4 w-4 animate-spin rounded-full border-2 border-acc border-t-transparent" />}
+        {pending && <Spinner size={16} className="text-acc" />}
       </label>
 
       <div className="mt-3 max-h-[50dvh] overflow-y-auto">

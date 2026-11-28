@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PiArrowSquareOutBold, PiSignOutBold } from "react-icons/pi";
+import { PiArrowSquareOutBold } from "react-icons/pi";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/components/ui/cn";
 import { MAIN_APP_URL } from "@/lib/env";
 import type { AdminUser } from "@/lib/auth/require-admin";
 import { BrandMark } from "./brand";
 import { isActive, NAV, type NavCounts } from "./nav-items";
+import { SignOutButton } from "@/components/ui/sign-out-button";
+import { PendingIcon } from "./link-pending";
 
 const SECTIONS = [
   { key: "main", title: null },
@@ -47,7 +49,7 @@ export function Sidebar({ admin, counts }: { admin: AdminUser; counts: NavCounts
                     on ? "bg-white/15 opacity-100 ring-1 ring-inset ring-white/10" : "opacity-80 hover:bg-white/8 hover:opacity-100",
                   )}
                 >
-                  <Icon size={19} />
+                  <PendingIcon Icon={Icon} size={19} />
                   {n.label}
                   {badge > 0 && (
                     <span className="ml-auto rounded-full bg-[#f59e0b] px-2 py-0.5 text-[10.5px] font-extrabold text-stone-900">
@@ -76,11 +78,7 @@ export function Sidebar({ admin, counts }: { admin: AdminUser; counts: NavCounts
           <div className="truncate text-[12.5px] font-bold">{admin.name}</div>
           <div className="text-[11px] opacity-70">{admin.role === "owner" ? "Owner" : "Admin"}</div>
         </div>
-        <form action="/auth/signout" method="post">
-          <button aria-label="Sign out" title="Sign out" className="grid h-8 w-8 place-items-center rounded-lg opacity-80 hover:bg-white/10 hover:opacity-100">
-            <PiSignOutBold size={16} />
-          </button>
-        </form>
+        <SignOutButton iconSize={16} className="grid h-8 w-8 place-items-center rounded-lg opacity-80 hover:bg-white/10 hover:opacity-100" />
       </div>
     </aside>
   );

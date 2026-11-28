@@ -18,11 +18,12 @@ const TONE: Record<ConfirmTone, { tile: string; button: ButtonVariant; Icon: typ
 export function ConfirmDialog() {
   const req = useUi((s) => s.confirm);
   const resolve = useUi((s) => s.resolveConfirm);
+  const busy = useUi((s) => s.confirmBusy);
   // Keep showing the last question while the box animates closed (the store is already cleared by then).
   const [shown, setShown] = useState<ConfirmRequest | null>(req);
   if (req && req !== shown) setShown(req);
   return (
-    <Modal open={!!req} onClose={() => resolve(false)} label={shown?.title ?? "Confirm"}>
+    <Modal open={!!req} onClose={() => !busy && resolve(false)} label={shown?.title ?? "Confirm"}>
       {/* Keyed so the typed text resets for every new question */}
       {shown && <ConfirmBody key={shown.title + shown.confirmLabel} req={shown} />}
     </Modal>
@@ -31,6 +32,8 @@ export function ConfirmDialog() {
 
 function ConfirmBody({ req }: { req: ConfirmRequest }) {
   const resolve = useUi((s) => s.resolveConfirm);
+  const busy = useUi((s) => s.confirmBusy);
+  const setBusy = useUi((s) => s.setConfirmBusy);
   const [typed, setTyped] = useState("");
   const t = TONE[req.tone];
   const Icon = req.icon ?? t.Icon;
@@ -38,9 +41,18 @@ function ConfirmBody({ req }: { req: ConfirmRequest }) {
 
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        if (!locked) resolve(true);
+        if (locked || busy) return;
+        if (!req.action) return resolve(true);
+        setBusy(true);
+        let ok = false;
+        try {
+          ok = await req.action();
+        } finally {
+          if (ok) resolve(true);
+          else setBusy(false);
+        }
       }}
     >
       <span className={cn("grid h-12 w-12 place-items-center rounded-2xl", t.tile)}>
@@ -56,6 +68,7 @@ function ConfirmBody({ req }: { req: ConfirmRequest }) {
           </span>
           <input
             autoFocus
+            disabled={busy}
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
             autoComplete="off"
@@ -67,10 +80,10 @@ function ConfirmBody({ req }: { req: ConfirmRequest }) {
       )}
 
       <div className="mt-6 flex gap-2">
-        <Button variant="ghost" className="w-[96px] shrink-0" onClick={() => resolve(false)} autoFocus={!req.typeToConfirm}>
+        <Button variant="ghost" className="w-[96px] shrink-0" onClick={() => resolve(false)} disabled={busy} autoFocus={!req.typeToConfirm}>
           Cancel
         </Button>
-        <Button type="submit" variant={t.button} className="flex-1" disabled={locked}>
+        <Button type="submit" variant={t.button} className="flex-1" disabled={locked} loading={busy}>
           {req.confirmLabel}
         </Button>
       </div>

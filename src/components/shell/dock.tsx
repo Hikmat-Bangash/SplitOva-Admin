@@ -6,6 +6,7 @@ import { PiDotsThreeCircleFill, PiDotsThreeCircleLight } from "react-icons/pi";
 import { cn } from "@/components/ui/cn";
 import { useUi } from "@/store/ui";
 import { DOCK, isActive, NAV, type NavCounts } from "./nav-items";
+import { PendingIcon } from "./link-pending";
 
 export function Dock({ counts }: { counts: NavCounts }) {
   const pathname = usePathname();
@@ -24,7 +25,7 @@ export function Dock({ counts }: { counts: NavCounts }) {
             href={n.href}
             className={cn("relative flex w-16 flex-col items-center gap-0.5 text-[10px] font-bold", on ? "text-acc" : "text-mut")}
           >
-            <Icon size={22} />
+            <PendingIcon Icon={Icon} size={22} />
             {n.short ?? n.label}
             {badge > 0 && (
               <span className="absolute -top-1 left-[38px] rounded-full bg-[#f59e0b] px-1.5 text-[9px] font-extrabold text-stone-900">

@@ -1,10 +1,11 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { cn } from "@/components/ui/cn";
 import { RANGES, type RangeKey } from "@/lib/range";
 import { useUi } from "@/store/ui";
+import { Spinner } from "@/components/ui/spinner";
 
 /** 7 days / 30 days / 90 days / All. Lives in the URL; Zustand remembers the last choice. */
 export function RangePicker({ value, variant = "seg" }: { value: RangeKey; variant?: "seg" | "chips" }) {
@@ -14,17 +15,22 @@ export function RangePicker({ value, variant = "seg" }: { value: RangeKey; varia
   const remembered = useUi((s) => s.range);
   const setRange = useUi((s) => s.setRange);
   const [pending, start] = useTransition();
+  const [target, setTarget] = useState<RangeKey | null>(null);
 
-  const go = (r: RangeKey) => {
-    setRange(r);
+  const navigate = (r: RangeKey) => {
     const next = new URLSearchParams(params);
     next.set("range", r);
     start(() => router.replace(`${pathname}?${next}`, { scroll: false }));
   };
+  const go = (r: RangeKey) => {
+    setTarget(r);
+    setRange(r);
+    navigate(r);
+  };
 
   // First visit without ?range → use the remembered one.
   useEffect(() => {
-    if (!params.get("range") && remembered !== value) go(remembered);
+    if (!params.get("range") && remembered !== value) navigate(remembered);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -35,7 +41,7 @@ export function RangePicker({ value, variant = "seg" }: { value: RangeKey; varia
       className={cn(
         "inline-flex gap-1",
         variant === "seg" && "rounded-xl bg-chip p-1",
-        pending && "opacity-70",
+
       )}
     >
       {RANGES.map((r) => {
@@ -53,7 +59,10 @@ export function RangePicker({ value, variant = "seg" }: { value: RangeKey; varia
                 : cn("rounded-full px-3.5 py-1.5", on ? "bg-acc text-btntx" : "bg-chip text-mut"),
             )}
           >
-            {r.label}
+            <span className="inline-flex items-center gap-1.5">
+              {pending && target === r.key && <Spinner size={12} />}
+              {r.label}
+            </span>
           </button>
         );
       })}

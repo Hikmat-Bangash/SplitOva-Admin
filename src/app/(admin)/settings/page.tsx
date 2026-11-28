@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PiArrowSquareOutBold, PiCheckCircleFill, PiSignOutBold, PiWarningCircleFill } from "react-icons/pi";
+import { PiArrowSquareOutBold, PiCheckCircleFill, PiWarningCircleFill } from "react-icons/pi";
 import { PageBody, PageHeader } from "@/components/shell/page-header";
 import { Admins } from "@/components/settings/admins";
 import { ThemePicker } from "@/components/settings/theme-picker";
@@ -9,6 +9,7 @@ import { parseAdminEmails } from "@/lib/auth/admins";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { getAdmins } from "@/lib/data/queries";
 import { DEMO, MAIN_APP_URL } from "@/lib/env";
+import { SignOutButton } from "@/components/ui/sign-out-button";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -50,11 +51,9 @@ export default async function SettingsPage() {
                 <a href={MAIN_APP_URL} target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: "outline", className: "sm:flex-1" })}>
                   <PiArrowSquareOutBold size={15} /> Open Hisaab Barabar
                 </a>
-                <form action="/auth/signout" method="post" className="sm:flex-1">
-                  <button className={buttonClass({ variant: "ghost", className: "w-full text-neg" })}>
-                    <PiSignOutBold size={15} /> Sign out
-                  </button>
-                </form>
+                <div className="sm:flex-1">
+                  <SignOutButton className={buttonClass({ variant: "ghost", className: "w-full text-neg" })}>Sign out</SignOutButton>
+                </div>
               </div>
             </Card>
           </div>

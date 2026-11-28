@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import {
   PiBellRingingBold,
   PiDesktopBold,
@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Drawer } from "@/components/ui/modal";
 import { Pill } from "@/components/ui/pill";
+import { Spinner } from "@/components/ui/spinner";
 import { describeDevice } from "@/lib/device";
 import { dateTime } from "@/lib/format";
 import type { FeedbackItem, FeedbackStatus } from "@/lib/types";
@@ -53,42 +54,51 @@ function Body({ item }: { item: FeedbackItem }) {
   const ask = useUi((s) => s.ask);
   const [note, setNote] = useState(item.admin_note ?? "");
   const [notify, setNotify] = useState(true);
-  const [busy, start] = useTransition();
+  const [pending, setPending] = useState<FeedbackStatus | "note" | null>(null);
+  const busy = pending !== null;
   const first = item.requester?.full_name.split(" ")[0] ?? "them";
   const statuses: FeedbackStatus[] = item.kind === "feature" ? ["new", "seen", "planned", "done"] : ["new", "seen", "done"];
   const canNotify = item.kind === "feature" && !!item.requester && !item.requester.deleted;
 
-  const save = (status: FeedbackStatus, opts: { notify?: boolean; quiet?: boolean } = {}) =>
-    start(async () => {
-      const r = await setFeedbackStatus({ id: item.id, status, note, notify: !!opts.notify });
-      if (!r.ok) return void toast.error("Couldn't save", { description: r.error });
-      if (!opts.quiet) toast.success(opts.notify ? `Saved · ${first} will see it in the app` : "Saved");
-      router.refresh();
-    });
+  /** Save status + note. Resolves true when it worked. */
+  async function persist(status: FeedbackStatus, tell: boolean): Promise<boolean> {
+    const r = await setFeedbackStatus({ id: item.id, status, note, notify: tell });
+    if (!r.ok) {
+      toast.error("Couldn't save", { description: r.error });
+      return false;
+    }
+    toast.success(tell ? `Saved · ${first} will see it in the app` : "Saved");
+    router.refresh();
+    return true;
+  }
+
+  async function run(what: FeedbackStatus | "note", status: FeedbackStatus) {
+    setPending(what);
+    await persist(status, false);
+    setPending(null);
+  }
 
   async function changeStatus(s: FeedbackStatus) {
-    if (s === item.status) return;
-    const tell = canNotify && notify && (s === "planned" || s === "done");
-    if (s === "planned" || s === "done") {
-      const yes = await ask({
-        tone: "info",
-        icon: PiLightbulbFilamentFill,
-        title: `Mark as ${STATUS_LABEL[s]}?`,
-        body: tell ? (
-          <>
-            {first} will get a notification:{" "}
-            <b className="text-tx">
-              “Your idea “{item.title}” {s === "planned" ? "is planned" : "is now in the app!"}”
-            </b>
-          </>
-        ) : (
-          "Nobody will be notified."
-        ),
-        confirmLabel: tell ? `Mark ${STATUS_LABEL[s].toLowerCase()} & tell ${first}` : `Mark ${STATUS_LABEL[s].toLowerCase()}`,
-      });
-      if (!yes) return;
-    }
-    save(s, { notify: tell });
+    if (s === item.status || busy) return;
+    if (s !== "planned" && s !== "done") return run(s, s);
+    const tell = canNotify && notify;
+    await ask({
+      tone: "info",
+      icon: PiLightbulbFilamentFill,
+      title: `Mark as ${STATUS_LABEL[s]}?`,
+      body: tell ? (
+        <>
+          {first} will get a notification:{" "}
+          <b className="text-tx">
+            “Your idea “{item.title}” {s === "planned" ? "is planned" : "is now in the app!"}”
+          </b>
+        </>
+      ) : (
+        "Nobody will be notified."
+      ),
+      confirmLabel: tell ? `Mark ${STATUS_LABEL[s].toLowerCase()} & tell ${first}` : `Mark ${STATUS_LABEL[s].toLowerCase()}`,
+      action: () => persist(s, tell),
+    });
   }
 
   const ua = item.meta?.user_agent;
@@ -136,13 +146,14 @@ function Body({ item }: { item: FeedbackItem }) {
             <button
               key={s}
               disabled={busy}
+              aria-busy={pending === s || undefined}
               onClick={() => changeStatus(s)}
               className={cn(
-                "rounded-xl py-2 text-[12px] font-bold transition",
-                item.status === s ? "bg-acc text-btntx" : "bg-chip text-mut hover:text-tx",
+                "grid h-9 place-items-center rounded-xl text-[12px] font-bold transition disabled:cursor-wait",
+                item.status === s || pending === s ? "bg-acc text-btntx" : "bg-chip text-mut hover:text-tx",
               )}
             >
-              {STATUS_LABEL[s]}
+              {pending === s ? <Spinner size={15} /> : STATUS_LABEL[s]}
             </button>
           ))}
         </div>
@@ -166,7 +177,14 @@ function Body({ item }: { item: FeedbackItem }) {
           placeholder="e.g. Doing this in December"
           className="w-full resize-none rounded-xl border border-line bg-card p-3 text-[13px] outline-none focus:border-acc"
         />
-        <Button size="sm" variant="outline" className="mt-2" disabled={busy || note === (item.admin_note ?? "")} onClick={() => save(item.status)}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="mt-2"
+          disabled={busy || note === (item.admin_note ?? "")}
+          loading={pending === "note"}
+          onClick={() => run("note", item.status)}
+        >
           <PiFloppyDiskBold size={14} /> Save note
         </Button>
       </div>
