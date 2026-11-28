@@ -185,7 +185,7 @@ for (let i = 0; i < 640; i++) {
   const [lo, hi] = AMOUNT[cat];
   const amount = Math.round((lo + rand() * (hi - lo)) / 10) * 1000; // paisa, whole tens of rupees
   const people = gm.slice(0, Math.max(2, Math.ceil(gm.length * (0.5 + rand() * 0.5))));
-  const each = Math.floor(amount / people.length);
+  const each = Math.floor(amount / 100 / people.length) * 100; // whole rupees, like the app
   const splits = people.map((m, k) => ({ user_id: m.user_id, share: each + (k === 0 ? amount - each * people.length : 0) }));
   const payer = pick(people).user_id;
   expenses.push({
