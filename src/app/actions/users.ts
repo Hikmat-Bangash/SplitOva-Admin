@@ -6,7 +6,7 @@ import { isAdminEmail, parseAdminEmails } from "@/lib/auth/admins";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import * as demo from "@/lib/data/demo";
 import { DEMO } from "@/lib/env";
-import { assertCanActOn, BLOCK_DURATIONS, blockUntil } from "@/lib/guards";
+import { assertCanActOn, blockUntil } from "@/lib/guards";
 import { adminDb } from "@/lib/supabase/admin";
 import type { ActionResult } from "@/lib/types";
 import { fail, firstIssue } from "./shared";
@@ -42,18 +42,16 @@ export async function blockUser(input: z.input<typeof BlockInput>): Promise<Acti
       demo.demoBlock(admin.id, userId, until, parsed.data.reason ?? null);
     } else {
       assertCanActOn(admin.id, userId, await targetIsAdmin(userId));
-      const db = adminDb();
-      // Database first: it re-checks the rules and writes the audit log.
-      const { error } = await db.rpc("admin_block_user", {
+      // The block lives in the database: the main app shows the person a "blocked" screen
+      // with the end date, and every write function refuses them. Their Google sign-in is
+      // left alone on purpose, so they can still sign in and see why (deleted accounts are banned).
+      const { error } = await adminDb().rpc("admin_block_user", {
         p_admin: admin.id,
         p_user: userId,
         p_until: until?.toISOString() ?? null,
         p_reason: parsed.data.reason ?? null,
       });
       if (error) throw new Error(error.message);
-      const ban = BLOCK_DURATIONS.find((d) => d.value === duration)!.ban;
-      const { error: authError } = await db.auth.admin.updateUserById(userId, { ban_duration: ban });
-      if (authError) throw new Error(`Blocked in the app, but Supabase sign-in ban failed: ${authError.message}`);
     }
     refresh(userId);
     return { ok: true };
@@ -74,8 +72,8 @@ export async function unblockUser(input: { userId: string }): Promise<ActionResu
       const db = adminDb();
       const { error } = await db.rpc("admin_unblock_user", { p_admin: admin.id, p_user: userId });
       if (error) throw new Error(error.message);
-      const { error: authError } = await db.auth.admin.updateUserById(userId, { ban_duration: "none" });
-      if (authError) throw new Error(`Unblocked in the app, but Supabase sign-in ban wasn't lifted: ${authError.message}`);
+      // Also lift any old Supabase sign-in ban (blocks made before bans were dropped for blocks).
+      await db.auth.admin.updateUserById(userId, { ban_duration: "none" }).catch(() => undefined);
     }
     refresh(userId);
     return { ok: true };

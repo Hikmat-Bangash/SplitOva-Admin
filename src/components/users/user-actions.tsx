@@ -153,7 +153,8 @@ function BlockDialog({
       </span>
       <h2 className="mt-4 text-[18px] font-extrabold tracking-tight">Block {user.full_name}?</h2>
       <p className="mt-1.5 text-[13px] leading-relaxed text-mut">
-        {firstName(user)} will be signed out on every device right away and can&apos;t open Hisaab Barabar until the block ends.
+        {firstName(user)} is signed out right away. When they open Hisaab Barabar they see a “blocked” screen with the time left and a
+        way to contact you, until the block ends.
       </p>
       <div className="my-4 flex items-center gap-3 rounded-2xl bg-soft p-2.5">
         <Avatar user={user} size={36} />
@@ -167,6 +168,7 @@ function BlockDialog({
       <ul className="space-y-1.5 text-[12.5px]">
         <Line>Their expenses and balances stay as they are</Line>
         <Line>Friends still see them in their groups</Line>
+        <Line>It ends by itself on time; nothing else to do</Line>
         <Line>You can unblock any time</Line>
       </ul>
 
