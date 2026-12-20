@@ -49,7 +49,7 @@ export default async function SettingsPage() {
             <Card>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <a href={MAIN_APP_URL} target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: "outline", className: "sm:flex-1" })}>
-                  <PiArrowSquareOutBold size={15} /> Open Hisaab Barabar
+                  <PiArrowSquareOutBold size={15} /> Open Splitova
                 </a>
                 <div className="sm:flex-1">
                   <SignOutButton className={buttonClass({ variant: "ghost", className: "w-full text-neg" })}>Sign out</SignOutButton>

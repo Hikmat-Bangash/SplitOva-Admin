@@ -49,7 +49,7 @@ export function Admins({ rows, meId, isOwner }: { rows: AdminRow[]; meId: string
     await ask({
       tone: "danger",
       title: `Remove ${a.user.full_name} as admin?`,
-      body: "They lose access to this console straight away. Their Hisaab Barabar account is not touched.",
+      body: "They lose access to this console straight away. Their Splitova account is not touched.",
       confirmLabel: "Remove admin",
       action: async () => {
         const r = await removeAdmin({ userId: a.user.id });

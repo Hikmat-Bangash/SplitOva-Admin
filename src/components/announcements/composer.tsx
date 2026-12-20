@@ -47,7 +47,7 @@ export function Composer({ reach }: { reach: number }) {
       tone: "info",
       icon: PiMegaphoneFill,
       title: `Send to ${who}?`,
-      body: "It shows in their notifications inside Hisaab Barabar straight away. You can't unsend it.",
+      body: "It shows in their notifications inside Splitova straight away. You can't unsend it.",
       confirmLabel: "Send now",
       action: deliver,
     });

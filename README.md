@@ -1,6 +1,6 @@
-# Hisaab Admin
+# Splitova Admin
 
-The owner console for **Hisaab Barabar** (`../hisaab`). It runs as its own Next.js app on the same Supabase project.
+The owner console for **Splitova** (formerly Hisaab Barabar, code in `../hisaab`). It runs as its own Next.js app on the same Supabase project.
 
 - **Overview:** people, active users, groups, money tracked, waiting payments; a growth chart, spending by category, money per week, busiest times, a "needs your attention" list, newest people, top groups and live activity.
 - **Users:** search, filter, sort and export to CSV. Each profile shows the person's account details, money, groups, expenses, payments, their ideas and feedback, and admin history.
