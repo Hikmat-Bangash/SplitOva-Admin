@@ -11,3 +11,13 @@ export function BrandMark({ size = 36 }: { size?: number }) {
     </svg>
   );
 }
+
+/** "Splitova" with the saffron "ova", same wordmark as the main app. `hero` = on the teal sidebar / header. */
+export function BrandName({ surface = "hero", suffix }: { surface?: "hero" | "plain"; suffix?: string }) {
+  return (
+    <span className="whitespace-nowrap">
+      Split<span className={surface === "hero" ? "text-[#fbbf24]" : "text-[#b45309] dark:text-acc"}>ova</span>
+      {suffix && <span className="opacity-90"> {suffix}</span>}
+    </span>
+  );
+}

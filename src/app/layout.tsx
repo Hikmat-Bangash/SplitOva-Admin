@@ -17,8 +17,8 @@ const urdu = Noto_Nastaliq_Urdu({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Hisaab Admin", template: "%s · Hisaab Admin" },
-  description: "Owner console for Hisaab Barabar.",
+  title: { default: "Splitova Admin", template: "%s · Splitova Admin" },
+  description: "Owner console for Splitova.",
   robots: { index: false, follow: false },
 };
 

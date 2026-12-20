@@ -7,7 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/components/ui/cn";
 import { MAIN_APP_URL } from "@/lib/env";
 import type { AdminUser } from "@/lib/auth/require-admin";
-import { BrandMark } from "./brand";
+import { BrandMark, BrandName } from "./brand";
 import { isActive, NAV, type NavCounts } from "./nav-items";
 import { SignOutButton } from "@/components/ui/sign-out-button";
 import { PendingIcon } from "./link-pending";
@@ -25,8 +25,10 @@ export function Sidebar({ admin, counts }: { admin: AdminUser; counts: NavCounts
       <Link href="/" className="flex items-center gap-2.5 px-2 pb-5">
         <BrandMark size={38} />
         <div className="leading-tight">
-          <div className="text-[16px] font-extrabold tracking-tight">Hisaab Admin</div>
-          <div className="font-urdu text-[11px] leading-[2] opacity-75">حساب برابر · Owner</div>
+          <div className="text-[16px] font-extrabold tracking-tight">
+            <BrandName suffix="Admin" />
+          </div>
+          <div className="mt-0.5 text-[11px] font-semibold opacity-75">Owner console</div>
         </div>
       </Link>
 
@@ -70,7 +72,7 @@ export function Sidebar({ admin, counts }: { admin: AdminUser; counts: NavCounts
         className="mb-2 flex items-center gap-2 rounded-xl px-3 py-2 text-[12px] font-semibold opacity-75 hover:opacity-100"
       >
         <PiArrowSquareOutBold size={15} />
-        Open Hisaab Barabar
+        Open Splitova
       </a>
       <div className="flex items-center gap-2.5 rounded-2xl bg-white/10 p-2.5">
         <Avatar user={{ id: admin.id, full_name: admin.name, avatar_url: admin.avatar }} size={34} />

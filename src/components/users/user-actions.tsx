@@ -153,7 +153,7 @@ function BlockDialog({
       </span>
       <h2 className="mt-4 text-[18px] font-extrabold tracking-tight">Block {user.full_name}?</h2>
       <p className="mt-1.5 text-[13px] leading-relaxed text-mut">
-        {firstName(user)} is signed out right away. When they open Hisaab Barabar they see a “blocked” screen with the time left and a
+        {firstName(user)} is signed out right away. When they open Splitova they see a “blocked” screen with the time left and a
         way to contact you, until the block ends.
       </p>
       <div className="my-4 flex items-center gap-3 rounded-2xl bg-soft p-2.5">

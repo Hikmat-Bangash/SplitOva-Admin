@@ -46,7 +46,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/users">) {
     <>
       <PageHeader
         title="Users"
-        sub="Everyone who has signed in to Hisaab Barabar"
+        sub="Everyone who has signed in to Splitova"
         actions={
           <>
             <div className="hidden lg:block">

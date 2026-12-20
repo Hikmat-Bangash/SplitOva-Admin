@@ -35,6 +35,7 @@ import { getActivity, getOverview } from "@/lib/data/queries";
 import { fullDate, pctChange, plural, rs, rsCompact, shortDate } from "@/lib/format";
 import { isRangeKey, RANGES, type RangeKey } from "@/lib/range";
 import type { Overview } from "@/lib/types";
+import { BrandName } from "@/components/shell/brand";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -120,7 +121,9 @@ export default async function OverviewPage({ searchParams }: PageProps<"/">) {
       {/* ---------- Phone hero ---------- */}
       <header className="bg-side px-4 pb-16 pt-[max(1rem,env(safe-area-inset-top))] lg:hidden">
         <div className="flex items-center justify-between pt-1">
-          <span className="text-[15px] font-extrabold">Hisaab Admin</span>
+          <span className="text-[15px] font-extrabold">
+            <BrandName suffix="Admin" />
+          </span>
           <Avatar user={{ id: admin.id, full_name: admin.name, avatar_url: admin.avatar }} size={32} />
         </div>
         <p className="mt-4 text-[12.5px] opacity-75">

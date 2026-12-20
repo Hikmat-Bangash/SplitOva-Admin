@@ -15,7 +15,7 @@ export function ExportButton({ href, className }: { href: string; className?: st
     try {
       const res = await fetch(href);
       if (!res.ok || !res.headers.get("content-type")?.includes("text/csv")) throw new Error("The server didn't send a CSV.");
-      const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "hisaab-users.csv";
+      const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "splitova-users.csv";
       const url = URL.createObjectURL(await res.blob());
       const a = Object.assign(document.createElement("a"), { href: url, download: name });
       a.click();

@@ -9,7 +9,7 @@ export const RANGES: { key: RangeKey; label: string; short: string }[] = [
 
 const DAY = 86_400_000;
 const PK_OFFSET = 5 * 3600_000;
-/** Hisaab Barabar launched in 2026. */
+/** Splitova (formerly Hisaab Barabar) launched in 2026. */
 const LAUNCH = Date.UTC(2026, 0, 1) - PK_OFFSET;
 
 export function isRangeKey(v: unknown): v is RangeKey {

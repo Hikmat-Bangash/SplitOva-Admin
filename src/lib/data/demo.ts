@@ -683,7 +683,7 @@ export function demoSetFeedbackStatus(id: string, status: FeedbackStatus, note: 
 
 export function demoAddAdmin(email: string) {
   const p = profiles.find((x) => x.email?.toLowerCase() === email.trim().toLowerCase() && !x.deleted_at);
-  if (!p) throw new Error("No one with that email has signed in to Hisaab Barabar yet.");
+  if (!p) throw new Error("No one with that email has signed in to Splitova yet.");
   if (admins.some((a) => a.user_id === p.id)) throw new Error("This person is already an admin.");
   admins.push({ user_id: p.id, role: "admin", added_by: DEMO_ADMIN.id, created_at: new Date().toISOString() });
   log("admin_add", p.id, null);
